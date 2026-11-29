@@ -10,41 +10,35 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html); while it is
 
 ## [0.0.2](https://github.com/BenjaminLucier/predict/compare/v0.0.1...v0.0.2) - 2026-11-29
 
+The first release with functionality.
+
 ### Added
 
+- *(dataset)* `Dataset`, typed by float type, layout, validation state and
+  targets: dense row- and column-major features borrowed or owned, sparse CSR
+  and CSC, column blocks stacked side by side with `hstack`, conversions
+  between layouts, `validate_no_infinity` / `validate_finite`, targets
+  (`with_y`), sample weights and `select_rows`
+- *(traits)* the estimator traits: `ValidateConfig`, `Fit`, `Predict`,
+  `PredictProbability`, `Transform`, `FitTransform`
+- *(error)* `PredictError` and `Result`
+- *(synthetic)* `Seed` and the `MakeRegression`, `MakeBlobs` and
+  `MakeClassification` generators, each as a dataset or an endless stream
+- *(metrics)* `mse`, `rmse`, `mae`, `r2_score`, `accuracy`, `precision`,
+  `recall`, `fbeta_score`, `f1_score`, `ConfusionMatrix`, weighted forms and
+  the `Metric` trait
+- *(selection)* `TrainTestSplit`, `KFold`, `StratifiedKFold` and
+  `CrossValidation`
+- *(linear)* ordinary least squares (`LinearRegression`)
 - *(linear)* add ridge regression ([#11](https://github.com/BenjaminLucier/predict/pull/11))
 
 ### Other
 
 - *(deps)* bump rand from 0.10.3 to 0.10.4 in the cargo group ([#12](https://github.com/BenjaminLucier/predict/pull/12))
-- say the handoff from Polars happens before predict ([#10](https://github.com/BenjaminLucier/predict/pull/10))
-- say what predict aims for: Polars to production ([#9](https://github.com/BenjaminLucier/predict/pull/9))
-- release with release-plz ([#7](https://github.com/BenjaminLucier/predict/pull/7))
+- say what predict aims for: Polars to production ([#9](https://github.com/BenjaminLucier/predict/pull/9), [#10](https://github.com/BenjaminLucier/predict/pull/10))
 - rewrite the README and package metadata ([#3](https://github.com/BenjaminLucier/predict/pull/3))
-- add community files ([#5](https://github.com/BenjaminLucier/predict/pull/5))
-- rebuild CI on the playbook template ([#2](https://github.com/BenjaminLucier/predict/pull/2))
-- adopt Conventional Commits and the PR workflow ([#1](https://github.com/BenjaminLucier/predict/pull/1))
-- add ordinary least squares
-- add splitters and cross-validation
-- select rows
-- add regression and classification metrics
-- add Seed and the regression, blobs and classification generators
-- add Fit, Predict, Transform and friends
-- convert between layouts
-- type layouts by orientation and density
-- add a layout type parameter
-- stack features side by side
-- add sparse CSR features
-- store features as column blocks
-- add sample weights
-- render maths with KaTeX
-- make Dataset covariant in its lifetime
-- add targets
-- accept borrowed or owned arrays in new
-- add Dataset, feature states and validation
-- add PredictError and Result
-- Add agent guide, CI and book skeleton
-- Add homepage and repository metadata
+- the book at <https://predict.rs>, with maths rendered by KaTeX
+- CI, community files, Conventional Commits and releases with release-plz ([#1](https://github.com/BenjaminLucier/predict/pull/1), [#2](https://github.com/BenjaminLucier/predict/pull/2), [#5](https://github.com/BenjaminLucier/predict/pull/5), [#7](https://github.com/BenjaminLucier/predict/pull/7))
 
 ## [0.0.1] - 2026-10-29
 
