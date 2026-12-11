@@ -17,15 +17,16 @@ You need Rust 1.88 or newer. For the book, also
 plugins:
 
 ```sh
-cargo install mdbook mdbook-mermaid mdbook-katex
+cargo install --locked mdbook@0.5.4 mdbook-mermaid@0.17.1 mdbook-katex@0.10.0
 ```
 
-`cargo test --all-features` builds and tests everything;
-`mdbook serve docs --open` previews the book with live reload.
+`just check` runs everything CI does except `cargo semver-checks` (`just --list` shows the
+smaller recipes); `mdbook serve docs --open` previews the book with live reload.
 
 ## Checks
 
-CI runs the following, and all must pass:
+CI runs the following, and all must pass. `just check` runs all but `cargo semver-checks`, and
+every example, as CI does:
 
 ```sh
 cargo fmt --all --check
@@ -45,7 +46,7 @@ Tests run on Linux, macOS and Windows. A workflow audit
 ## How the code is organised
 
 - [`AGENTS.md`](AGENTS.md) summarises the architecture and the project's
-  rules; the [book](https://predict.rs) explains them in full. If you use a
+  rules; the [book](https://benjaminlucier.github.io/predict/) explains them in full. If you use a
   coding agent, point it at `AGENTS.md`.
 - Tests live in `tests/` and use only the public API.
 - Code and documentation change together: a change to behaviour or naming

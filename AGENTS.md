@@ -9,7 +9,7 @@ scikit-learn-style API. It aims to be the fastest and easiest-to-use traditional
 ML library on a single machine, written only in Rust. It is a library for
 external use, so public API stability and semver matter.
 
-The book in `docs/src/` (published at <https://predict.rs>) is the source of
+The book in `docs/src/` (published at <https://benjaminlucier.github.io/predict/>) is the source of
 truth for the architecture. This file summarises it. If the two disagree, the
 book wins, and the disagreement is a bug: fix the book and the code together.
 
@@ -281,11 +281,15 @@ at the root.
   time by mdbook-katex; diagrams in Mermaid. Rustdoc has no maths rendering, so
   doc comments use plain notation and link to the book for the derivation.
 - Links: book pages use relative links; book to API docs uses
-  `/api/predict/...`; rustdoc to book uses `https://predict.rs/...`.
+  docs.rs (`https://docs.rs/predict/latest/predict/...`); rustdoc to book uses
+  `https://benjaminlucier.github.io/predict/...`.
+- The book follows the books standard (`logos:books`): numbered sections, the
+  parts and chapter shape, and when a change needs a book update.
 
 ## Commands
 
 ```bash
+just check                                  # everything CI runs, but semver-checks
 cargo check --all-targets --all-features    # fast compile check
 cargo test --all-features
 cargo fmt --all

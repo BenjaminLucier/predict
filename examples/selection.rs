@@ -61,6 +61,13 @@ fn main() -> Result<()> {
         train.n_samples(),
         test.n_samples()
     );
+    // The test side has ceil(0.2 * 200) rows, chosen at random, and both sides are ascending.
+    assert_eq!((train.n_samples(), test.n_samples()), (160, 40));
+    assert!(split.train.is_sorted() && split.test.is_sorted());
+    assert_ne!(split.test, (160..200).collect::<Vec<_>>());
+    let mut rows = [split.train.clone(), split.test.clone()].concat();
+    rows.sort_unstable();
+    assert_eq!(rows, (0..200).collect::<Vec<_>>());
 
     // ANCHOR: cross_validation
     let cv = CrossValidation::new(KFold::new().with_shuffle(Seed::Fixed(42)));
@@ -71,5 +78,13 @@ fn main() -> Result<()> {
         scores.std(1.0)
     );
     // ANCHOR_END: cross_validation
+    // One R² per fold, each just below 0: the training mean is slightly off the test mean.
+    assert_eq!(scores.len(), 5);
+    assert!(scores.iter().all(|&r2| -0.05 < r2 && r2 < 0.0), "{scores}");
+    // K-fold tests every row exactly once.
+    let folds = KFold::new().with_shuffle(Seed::Fixed(42)).splits(200, ())?;
+    let mut tested: Vec<usize> = folds.iter().flat_map(|fold| fold.test.clone()).collect();
+    tested.sort_unstable();
+    assert_eq!(tested, (0..200).collect::<Vec<_>>());
     Ok(())
 }

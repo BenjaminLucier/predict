@@ -1,6 +1,6 @@
 //! Holding rows out to estimate how well a model does on data it hasn't seen:
 //! train/test splits, K-fold splits and cross-validation. See
-//! <https://predict.rs/selection.html>.
+//! <https://benjaminlucier.github.io/predict/selection.html>.
 //!
 //! Every splitter implements [`Splitter`] and makes [`Split`]s: row numbers,
 //! not data. [`Split::select`] turns one split into a training and a test

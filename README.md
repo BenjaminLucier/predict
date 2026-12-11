@@ -2,7 +2,7 @@
 
 Machine learning for Rust with a consistent, scikit-learn-style API.
 
-[Book](https://predict.rs) · [API docs](https://docs.rs/predict) ·
+[Book](https://benjaminlucier.github.io/predict/) · [API docs](https://docs.rs/predict) ·
 [Contributing](CONTRIBUTING.md)
 
 > **Status:** early development, `0.0.x`. Every release may break the API.

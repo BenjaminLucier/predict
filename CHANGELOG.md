@@ -37,7 +37,7 @@ The first release with functionality.
 - *(deps)* bump rand from 0.10.3 to 0.10.4 in the cargo group ([#12](https://github.com/BenjaminLucier/predict/pull/12))
 - say what predict aims for: Polars to production ([#9](https://github.com/BenjaminLucier/predict/pull/9), [#10](https://github.com/BenjaminLucier/predict/pull/10))
 - rewrite the README and package metadata ([#3](https://github.com/BenjaminLucier/predict/pull/3))
-- the book at <https://predict.rs>, with maths rendered by KaTeX
+- the book at <https://benjaminlucier.github.io/predict/>, with maths rendered by KaTeX
 - CI, community files, Conventional Commits and releases with release-plz ([#1](https://github.com/BenjaminLucier/predict/pull/1), [#2](https://github.com/BenjaminLucier/predict/pull/2), [#5](https://github.com/BenjaminLucier/predict/pull/5), [#7](https://github.com/BenjaminLucier/predict/pull/7))
 
 ## [0.0.1] - 2026-10-29

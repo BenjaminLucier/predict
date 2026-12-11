@@ -1,5 +1,5 @@
 //! The traits every estimator implements: checking its settings, fitting,
-//! predicting and transforming. See <https://predict.rs/estimators.html>.
+//! predicting and transforming. See <https://benjaminlucier.github.io/predict/estimators.html>.
 //!
 //! An estimator is two types. The *config* holds the settings a user chooses
 //! (`Ridge { alpha: 1.0 }`) and implements [`Fit`]; fitting returns a separate

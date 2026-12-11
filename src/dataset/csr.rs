@@ -36,7 +36,7 @@ const NAMES: Names = Names {
 /// Like a dense array, each of the three is borrowed (`&[..]`, `&vec`) or moved in
 /// (a `Vec`), never copied. The same matrix stored column by column is a
 /// [`CscMatrix`](super::CscMatrix). See
-/// <https://predict.rs/data.html#sparse-features>.
+/// <https://benjaminlucier.github.io/predict/data.html#sparse-features>.
 #[derive(Debug, Clone)]
 pub struct CsrMatrix<'a, F: Float = f64> {
     rows: Compressed<'a, F>,

@@ -1,24 +1,15 @@
 name: Docs
 
-# Publishes https://predict.rs from main: the book at the root and the API docs
-# for main at /api/predict/. docs.rs keeps the API docs for each release. The
-# custom domain is set in the repository's Pages settings, so no CNAME file.
+# Publishes the book to https://benjaminlucier.github.io/predict/ when a release is made, so the
+# book always describes the version on crates.io, whose API docs docs.rs has. release.yml calls it
+# after release-plz releases (a release made with GITHUB_TOKEN can't start a workflow of its own);
+# running it by hand publishes main as it is.
 
 on:
-  push:
-    branches: [main]
+  workflow_call:
   workflow_dispatch:
 
 permissions: {}
-
-# One deployment at a time; a newer push waits rather than cancelling one
-# halfway through.
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
-env:
-  CARGO_TERM_COLOR: always
 
 jobs:
   build:
@@ -30,16 +21,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
-        with:
-          toolchain: stable
+      # The same three versions as the Book job in ci.yml.
       - uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # v2.90.12
         with:
           tool: mdbook@0.5.4,mdbook-mermaid@0.17.1,mdbook-katex@0.10.0
       - run: mdbook build docs
-      - run: cargo doc --no-deps --all-features --locked
-      - name: Put the API docs under /api
-        run: cp -R target/doc docs/book/api
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: docs/book
@@ -51,6 +37,10 @@ jobs:
     permissions:
       pages: write
       id-token: write
+    # One deployment at a time; a newer one waits rather than cancelling one halfway through.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
