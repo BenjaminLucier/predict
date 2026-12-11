@@ -35,7 +35,7 @@ const NAMES: Names = Names {
 /// [`with_absent`](CscMatrix::with_absent) says they are missing.
 ///
 /// Each of the three is borrowed or moved in, never copied. See
-/// <https://predict.rs/data.html#sparse-features>.
+/// <https://benjaminlucier.github.io/predict/data.html#sparse-features>.
 #[derive(Debug, Clone)]
 pub struct CscMatrix<'a, F: Float = f64> {
     cols: Compressed<'a, F>,

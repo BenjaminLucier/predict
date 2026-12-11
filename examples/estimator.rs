@@ -129,5 +129,23 @@ fn main() -> Result<()> {
         "centroids:\n{}\npredictions: {predictions}",
         model.centroids
     );
+    // One centroid per class, the mean of its rows.
+    assert_eq!(model.centroids, array![[0.5, 0.5], [9.5, 9.5]]);
+    // `predict` takes the dataset with its targets too, and can't read them.
+    assert_eq!(model.predict(&data)?, y);
+    // The number of features is checked at run time.
+    let wide = array![[0.0, 1.0, 2.0]];
+    assert!(matches!(
+        model.predict(&Dataset::new(&wide).validate_finite()?),
+        Err(PredictError::ShapeMismatch {
+            context: "x",
+            expected: 2,
+            actual: 3
+        })
+    ));
+    // With weights, a centroid is the weighted mean of its class's rows.
+    let weights = array![3.0, 1.0, 1.0, 1.0];
+    let weighted = NearestCentroid.fit(&data.with_sample_weights(&weights)?)?;
+    assert_eq!(weighted.centroids, array![[0.25, 0.75], [9.5, 9.5]]);
     Ok(())
 }

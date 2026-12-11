@@ -32,7 +32,7 @@ Out of scope:
 - Vulnerabilities in dependencies that don't affect this code. Report them
   upstream; fixes are picked up through Dependabot.
 - Panics documented as such (an out-of-range row index, for example).
-- The documentation site, predict.rs.
+- The book, at <https://benjaminlucier.github.io/predict/>.
 
 ## Safe harbour
 

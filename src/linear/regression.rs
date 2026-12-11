@@ -21,7 +21,7 @@ const CONTEXT: &str = "LinearRegressor";
 ///
 /// With an intercept (the default), features and targets are centred on their
 /// (weighted) means before solving, and the intercept is recovered from the
-/// means afterwards. See <https://predict.rs/linear.html>.
+/// means afterwards. See <https://benjaminlucier.github.io/predict/linear.html>.
 #[derive(Debug, Clone)]
 pub struct LinearRegressor<P = NoPenalty> {
     intercept: bool,
@@ -112,7 +112,7 @@ impl<P> LinearRegressor<P> {
 ///
 /// Solved by the same SVD as [`LinearRegression`]: each singular value `s`
 /// above the same cutoff contributes `1 / (s + alpha / s)` in place of `1 / s`.
-/// See <https://predict.rs/linear.html#ridge-regression>.
+/// See <https://benjaminlucier.github.io/predict/linear.html#ridge-regression>.
 ///
 /// Fits the same inputs as [`LinearRegression`].
 ///

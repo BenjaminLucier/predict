@@ -7,7 +7,7 @@
 //! Today it has [datasets](dataset) with dense and sparse features, targets
 //! and sample weights; [synthetic data](synthetic); [metrics]; [model
 //! selection](selection) (splits and cross-validation); and [linear
-//! regression](linear). The book at <https://predict.rs> explains the design
+//! regression](linear). The book at <https://benjaminlucier.github.io/predict/> explains the design
 //! and the maths.
 
 pub mod dataset;

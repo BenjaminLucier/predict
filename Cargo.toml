@@ -10,7 +10,7 @@ readme = "README.md"
 license = "MIT OR Apache-2.0"
 keywords = ["machine-learning", "ml", "sklearn", "statistics", "prediction"]
 categories = ["science", "algorithms"]
-homepage = "https://predict.rs"
+homepage = "https://benjaminlucier.github.io/predict/"
 repository = "https://github.com/BenjaminLucier/predict"
 # The book and CI stay in the repository; the package is the library, its
 # tests and examples, the README and the licences.

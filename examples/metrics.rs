@@ -15,6 +15,9 @@ fn main() -> Result<()> {
     let r2 = metrics::r2_score(y_true.view(), y_pred.view())?; // 0.949
     // ANCHOR_END: regression
     println!("mse {mse}, mae {mae}, r2 {r2:.3}");
+    assert!((mse - 0.375).abs() < 1e-12);
+    assert!((mae - 0.5).abs() < 1e-12);
+    assert!((r2 - 0.949).abs() < 5e-4);
 
     // ANCHOR: weighted
     // Row 0 counts twice, row 2 not at all.
@@ -22,6 +25,12 @@ fn main() -> Result<()> {
     let weighted = metrics::mse_weighted(y_true.view(), y_pred.view(), weights.view())?;
     // ANCHOR_END: weighted
     println!("weighted mse {weighted}");
+    // The same as repeating row 0 and leaving row 2 out.
+    let repeated = metrics::mse(
+        array![3.0, 3.0, -0.5, 7.0].view(),
+        array![2.5, 2.5, 0.0, 8.0].view(),
+    )?;
+    assert!((weighted - repeated).abs() < 1e-12);
 
     // ANCHOR: classification
     let y_true = array![0, 0, 1, 1, 2, 2, 2];
@@ -39,6 +48,13 @@ fn main() -> Result<()> {
         "{}\naccuracy {accuracy:.3}, macro F1 {f1:.3}",
         confusion.matrix()
     );
+    assert_eq!(confusion.classes(), [0, 1, 2]);
+    assert_eq!(confusion.matrix(), array![[1, 1, 0], [0, 2, 0], [1, 0, 2]]);
+    assert!((accuracy - 5.0 / 7.0).abs() < 1e-12);
+    assert!((f1 - 0.7).abs() < 1e-12);
+    // With one class per row, the micro average equals accuracy.
+    let micro = metrics::f1_score(y_true.view(), y_pred.view(), Average::Micro)?;
+    assert!((micro - accuracy).abs() < 1e-12);
 
     // ANCHOR: metric
     let y_true = array![1.0, 2.0, 3.0];
@@ -54,5 +70,17 @@ fn main() -> Result<()> {
         println!("{name} = {score:.3} ({better} is better)");
     }
     // ANCHOR_END: metric
+    // An error stays positive and says which way it points.
+    assert_eq!(
+        Metric::<f64, f64>::direction(&MSE),
+        Direction::LowerIsBetter
+    );
+    assert_eq!(
+        Metric::<f64, f64>::direction(&R2),
+        Direction::HigherIsBetter
+    );
+    let mse = MSE.compute(y_true.view(), y_pred.view(), no_weights)?;
+    assert!(mse > 0.0);
+    assert!((mse - metrics::mse(y_true.view(), y_pred.view())?).abs() < 1e-12);
     Ok(())
 }

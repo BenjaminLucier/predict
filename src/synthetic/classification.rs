@@ -20,7 +20,7 @@ use crate::{Dataset, Result, Seed};
 /// its class's corner plus `N(0, 1)` noise. Two classes whose corners differ on
 /// `m` axes are `2 · class_sep · sqrt(m)` apart, so even the best possible
 /// classifier mistakes one for the other with probability `Φ(-class_sep ·
-/// sqrt(m))`; the book derives it at <https://predict.rs/synthetic.html>.
+/// sqrt(m))`; the book derives it at <https://benjaminlucier.github.io/predict/synthetic.html>.
 ///
 /// The columns, in order:
 ///

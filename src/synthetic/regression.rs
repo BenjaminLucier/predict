@@ -23,7 +23,7 @@ use crate::{Dataset, Result, Seed};
 /// A linear model fitted on enough rows should recover `coef` and `bias`, to
 /// within about `noise / sqrt(n_samples)` per coefficient, and exactly (up to
 /// rounding) when `noise` is 0. The derivation is in the book:
-/// <https://predict.rs/synthetic.html>.
+/// <https://benjaminlucier.github.io/predict/synthetic.html>.
 ///
 /// The rows of [`generate`](Self::generate) are the first `n_samples` rows of
 /// [`stream`](Self::stream) with the same seed, however they are batched.

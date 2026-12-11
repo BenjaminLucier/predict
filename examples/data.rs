@@ -5,7 +5,7 @@ use ndarray::ArrayView2;
 use ndarray::{Array2, ShapeBuilder, array};
 use predict::dataset::{
     BlockView, Blocks, ColMajorMatrix, CscMatrix, CsrMatrix, DenseRowMajor, Finite, MixedDensity,
-    Rows, State,
+    Rows, State, TargetState,
 };
 use predict::{Dataset, PredictError, Result};
 
@@ -24,6 +24,7 @@ fn main() -> Result<()> {
         data.n_samples(),
         data.n_features()
     );
+    assert_eq!((data.n_samples(), data.n_features()), (2, 2));
 
     // ANCHOR: missing
     // NaN marks a missing value. `validate_no_infinity` allows it...
@@ -39,6 +40,10 @@ fn main() -> Result<()> {
         Ok(_) => unreachable!("the data has a NaN"),
     }
     // ANCHOR_END: missing
+    assert!(matches!(
+        Dataset::new(&with_missing).validate_finite(),
+        Err(PredictError::NonFinite { row: 0, col: 1, .. })
+    ));
 
     // ANCHOR: targets
     let x = array![[1.0, 2.0], [3.0, 4.0], [5.0, 6.0]];
@@ -68,6 +73,11 @@ fn main() -> Result<()> {
         multi.y().dim(),
         weighted.sample_weights().map(|w| w.to_vec())
     );
+    assert_eq!((weighted.y().len(), labelled.y().len()), (3, 3));
+    assert_eq!(multi.y().dim(), (3, 2));
+    assert_eq!(weighted.sample_weights(), Some(counts.view()));
+    // No weights set: every row weighs 1, and there is no column of ones.
+    assert_eq!(labelled.sample_weights(), None);
 
     // ANCHOR: sparse
     // How often each of four words appears in each of three documents:
@@ -89,6 +99,14 @@ fn main() -> Result<()> {
             _ => unreachable!("from_csr makes one CSR block"),
         }
     );
+    assert_eq!((documents.n_samples(), documents.n_features()), (3, 4));
+    let Some(BlockView::Csr(stored)) = documents.blocks().next() else {
+        unreachable!("from_csr makes one CSR block")
+    };
+    // Row 0 is positions 0 and 1: 5 in column 0 and 1 in column 3.
+    let row_0 = stored.row_offsets()[0]..stored.row_offsets()[1];
+    assert_eq!(&stored.col_indices()[row_0.clone()], [0, 3]);
+    assert_eq!(&stored.values()[row_0], [5.0, 1.0]);
 
     // ANCHOR: csc
     // The same word counts, column by column: word 0 appears 5 times in
@@ -113,6 +131,11 @@ fn main() -> Result<()> {
     let by_column = Dataset::from_col_major(ColMajorMatrix::new(&fortran)?);
     assert_eq!(by_column.blocks().len(), 1);
     // ANCHOR_END: col_major
+    // Wrapping copied nothing: the block is the array itself.
+    let Some(BlockView::DenseColMajor(block)) = by_column.blocks().next() else {
+        unreachable!("from_col_major makes one column-major block")
+    };
+    assert_eq!(block.as_ptr(), fortran.as_ptr());
 
     // ANCHOR: hstack
     // Each document's length in words: a dense column, beside the sparse counts.
@@ -129,6 +152,12 @@ fn main() -> Result<()> {
         features.n_features(),
         features.blocks().len()
     );
+    assert_eq!((features.n_samples(), features.n_features()), (3, 5));
+    // A dense block and a sparse one, left side first.
+    assert!(matches!(
+        features.blocks().collect::<Vec<_>>()[..],
+        [BlockView::DenseRowMajor(_), BlockView::Csr(_)]
+    ));
 
     // ANCHOR: convert
     // A solver that needs one row-major matrix: the conversion is written out,
@@ -136,6 +165,12 @@ fn main() -> Result<()> {
     let dense: Dataset<'_, f64, DenseRowMajor<'_>, Finite> = features.into_dense_row_major();
     // ANCHOR_END: convert
     println!("as one matrix: {}", view(&dense));
+    let expected = array![
+        [120.0, 5.0, 0.0, 0.0, 1.0],
+        [80.0, 0.0, 0.0, 2.0, 0.0],
+        [45.0, 0.0, 3.0, 0.0, 0.0]
+    ];
+    assert_eq!(view(&dense), expected);
 
     // ANCHOR: select
     let x = array![[1.0, 2.0], [3.0, 4.0], [5.0, 6.0], [7.0, 8.0]];
@@ -154,12 +189,22 @@ fn main() -> Result<()> {
         test.n_samples(),
         resampled.y()
     );
+    assert_eq!((train.n_samples(), test.n_samples()), (3, 1));
+    assert_eq!(resampled.y(), array![1, 0, 0]);
+    // Ranges of rows are borrowed; rows out of order are copied.
+    assert_eq!(view(&train).as_ptr(), x.as_ptr());
+    assert_eq!(view(&test).as_ptr(), x.row(3).as_ptr());
+    assert_eq!(view(&resampled), array![[7.0, 8.0], [1.0, 2.0], [1.0, 2.0]]);
+    let x_memory = x.as_slice().expect("row-major").as_ptr_range();
+    assert!(!x_memory.contains(&view(&resampled).as_ptr()));
 
     Ok(())
 }
 
 /// The one dense block of a dataset converted to `DenseRowMajor`, borrowed.
-fn view<'b, 'a, S: State>(data: &'b Dataset<'a, f64, DenseRowMajor<'a>, S>) -> ArrayView2<'b, f64> {
+fn view<'b, 'a, S: State, Y: TargetState>(
+    data: &'b Dataset<'a, f64, DenseRowMajor<'a>, S, Y>,
+) -> ArrayView2<'b, f64> {
     match data.blocks().next() {
         Some(BlockView::DenseRowMajor(x)) => x,
         _ => unreachable!("a conversion makes one block"),

@@ -1,5 +1,5 @@
 //! Synthetic data with a known truth, for checking that a model recovers it.
-//! See <https://predict.rs/synthetic.html>.
+//! See <https://benjaminlucier.github.io/predict/synthetic.html>.
 //!
 //! Each generator is a config, like an estimator: `new()`, then `with_*`
 //! settings, then one of two ways to draw:
